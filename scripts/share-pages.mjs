@@ -7,7 +7,12 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 // The live domain since 2026-10-16 (the vercel.app address still works but isn't indexed).
-const SITE = "https://wildfoodsbydyllan.com";
+// Preview builds point links and share images at the preview itself, so a page
+// or image that is not on the live site yet still shows in a texted preview.
+const SITE =
+  process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "https://wildfoodsbydyllan.com";
 const IMAGE_VERSION = "3"; // bump when the share images change, so apps refetch them
 
 const PAGES = [
@@ -66,6 +71,15 @@ const PAGES = [
     title: "Contact — Wild Foods by Dyllan",
     description: "Call, text, or email Chef Dyllan Dale about farm dinners, private chef nights, catering, foraging walks, and classes.",
     image: "contact",
+  },
+  {
+    // Draft until Alexander approves it; drop noindex at go-live.
+    file: "wish-list.html",
+    path: "/wish-list",
+    title: "Chef's Wish List — Wild Foods by Dyllan",
+    description: "Kitchen gear Chef Dyllan Dale has his eye on. Buy it from the store and have it shipped to him; it goes straight into the next menu.",
+    image: "wish-list",
+    noindex: true,
   },
   {
     // Texted to Dyllan, so it needs a real preview; kept out of search.
