@@ -4,8 +4,9 @@ import { NoIndex } from "@/pages/site/TicketPages";
 /* Chef's wish list (Dyllan, 2026-12-14): kitchen gear he would love, so guests
    and fans can buy him something. Buyers order from the store and ship to
    Dyllan; nothing is paid through this site. DRAFT: not in the nav, noindex,
-   and the "why" lines, photos, shipping note and the Amazon item still need
-   Dyllan's input before it goes live. */
+   and the "why" lines, shipping note and the Amazon item still need Dyllan's
+   input before it goes live. Photos are the stores' own product shots, saved
+   in public/images/wish/ (2026-12-15). */
 
 type Wish = {
   name: string;
@@ -20,33 +21,37 @@ type Wish = {
 // Store links are clean (no one else's referral code).
 const WISHES: Wish[] = [
   {
-    name: "VEVOR 2-quart automatic ice cream machine",
+    name: "VEVOR 2-quart ice cream maker with built-in compressor",
     store: "VEVOR",
+    image: "/images/wish/vevor.webp",
     url: "https://www.vevor.com/hard-serve-ice-cream-machines-c_11634/vevor-2-quart-automatic-ice-cream-machine-electric-yogurt-gelato-make-black-p_010712055016",
-    why: "Wild-fruit ice creams and sorbets for the dessert course: pawpaw, mulberry, spruce tip.",
+    why: "Wild-fruit ice creams and sorbets for the dessert course (pawpaw, mulberry, spruce tip), churned on site with no pre-freezing.",
   },
   {
     name: "Piping bottle, 50 ml",
     store: "Meesterslijpers",
+    image: "/images/wish/pb50.webp",
     url: "https://www.meesterslijpers.nl/en/piping-bottle-50-ml-bpa-free-acid-resistant",
     why: "For the small dots and lines of sauce that finish a plate.",
   },
   {
     name: "Piping bottle, 100 ml",
     store: "Meesterslijpers",
+    image: "/images/wish/pb100.webp",
     url: "https://www.meesterslijpers.nl/en/piping-bottle-100-ml-bpa-free-acid-resistant",
     why: "The bigger sibling, for purees and vinaigrettes during service.",
   },
   {
     name: "André Verdier x Anne-Sophie Pic spatula set (3)",
     store: "Meesterslijpers",
+    image: "/images/wish/spat.webp",
     url: "https://www.meesterslijpers.nl/en/andre-verdier-anne-sophie-pic-spatula-set-of-3",
     why: "Offset spatulas for plating, made with three-Michelin-star chef Anne-Sophie Pic.",
   },
   {
     name: "Amazon item (name to come)",
     store: "Amazon",
-    url: "https://a.co/d/03LyGjbH",
+    url: "https://www.amazon.com/dp/B01MSB5USZ",
     why: "Dyllan to add a line about this one.",
   },
 ];
@@ -78,7 +83,7 @@ const STYLES = `
   .v2 .wl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:28px;}
   .v2 .wl-item{background:var(--white);border:1px solid var(--line);display:flex;flex-direction:column;}
   .v2 .wl-item.is-gifted{opacity:.6;}
-  .v2 .wl-img{aspect-ratio:4/3;background:var(--sage);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .v2 .wl-img{aspect-ratio:1/1;background:var(--sage);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;}
   .v2 .wl-img img{width:100%;height:100%;object-fit:cover;}
   .v2 .wl-ph{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);}
   .v2 .wl-body{padding:24px 24px 26px;display:flex;flex-direction:column;flex:1;}
