@@ -4,8 +4,8 @@ import { NoIndex } from "@/pages/site/TicketPages";
 /* Chef's wish list (Dyllan, 2026-12-14): kitchen gear he would love, so guests
    and fans can buy him something. Buyers order from the store and ship to
    Dyllan; nothing is paid through this site. DRAFT: not in the nav, noindex,
-   and the "why" lines and shipping note still need Dyllan's input before it
-   goes live. Photos are the stores' own product shots, saved
+   and the "why" lines are drafts until Dyllan sends his own (he OK'd listing
+   his mailing address and any good smoking gun, 2026-12-15). Photos are the stores' own product shots, saved
    in public/images/wish/ (2026-12-15). */
 
 type Wish = {
@@ -53,7 +53,7 @@ const WISHES: Wish[] = [
     store: "Amazon",
     image: "/images/wish/smoker.webp",
     url: "https://www.amazon.com/dp/B01MSB5USZ",
-    why: "Cold smoke under a cloche at the table: hickory over a dessert, applewood through a cocktail.",
+    why: "Cold smoke under a cloche at the table: hickory over a dessert, applewood through a cocktail. Any good-quality culinary smoking gun works; this is just one he likes.",
   },
 ];
 
@@ -110,7 +110,7 @@ ${renderHeader("/shop")}
     <div class="wl-grid">${WISHES.map(renderWish).join("")}</div>
     <div class="wl-how">
       <div><h3>1. Pick something</h3><p>Each button opens the store's own page.</p></div>
-      <div><h3>2. Ship it to Dyllan</h3><p>[Shipping note to come: address, or "email Dyllan first".]</p></div>
+      <div><h3>2. Ship it to Dyllan</h3><p>Have it shipped straight to him:<br><strong>Dyllan Dale<br>RR2 Box 2788<br>Seymour, MO 65746</strong></p></div>
       <div><h3>3. Let him know</h3><p>Email <a href="mailto:${EMAIL}">${EMAIL}</a> so he can mark it gifted and nobody buys it twice.</p></div>
     </div>
     <p class="wl-gc">Rather not pick gear? A <a href="/gift-certificates"><u>gift certificate</u></a> works toward any of his dinners and workshops.</p>
