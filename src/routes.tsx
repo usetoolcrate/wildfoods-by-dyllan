@@ -16,6 +16,7 @@ import { AdminReportsPage } from "@/pages/site/AdminReportsPage";
 import { AdminHomePage, AdminInquiriesPage, AdminPlatesPage, AdminReviewsPage } from "@/pages/site/AdminContentPages";
 import { TicketPage, TicketThanksPage } from "@/pages/site/TicketPages";
 import { GiftPage, GiftThanksPage } from "@/pages/site/GiftPages";
+import { WishListPage } from "@/pages/site/WishListPage";
 
 // The walkthroughs are the only page that needs the demo player, so they load on their own.
 const AdminHowPage = lazy(() => import("@/pages/site/AdminHowPage").then((m) => ({ default: m.AdminHowPage })));
@@ -65,6 +66,7 @@ export function PublicAppRoutes() {
         <Route path="/tickets/:slug" element={<TicketPage />} />
         <Route path="/gift-certificates" element={<GiftPage />} />
         <Route path="/gift-certificates/thanks" element={<GiftThanksPage />} />
+        <Route path="/wish-list" element={<WishListPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
