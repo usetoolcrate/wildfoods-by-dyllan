@@ -100,7 +100,7 @@ const STYLES = `
 `;
 
 const BODY = `<div class="wl-draft">Draft for review: not linked from the site and hidden from search.</div>
-${renderHeader("/shop")}
+${renderHeader("/wish-list")}
 <section class="sec s-paper">
   <div class="c">
     <div class="label">Chef's wish list</div>
