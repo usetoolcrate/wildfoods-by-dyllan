@@ -4,8 +4,8 @@ import { NoIndex } from "@/pages/site/TicketPages";
 /* Chef's wish list (Dyllan, 2026-12-14): kitchen gear he would love, so guests
    and fans can buy him something. Buyers order from the store and ship to
    Dyllan; nothing is paid through this site. DRAFT: not in the nav, noindex,
-   and the "why" lines, shipping note and the Amazon item still need Dyllan's
-   input before it goes live. Photos are the stores' own product shots, saved
+   and the "why" lines and shipping note still need Dyllan's input before it
+   goes live. Photos are the stores' own product shots, saved
    in public/images/wish/ (2026-12-15). */
 
 type Wish = {
@@ -49,10 +49,11 @@ const WISHES: Wish[] = [
     why: "Offset spatulas for plating, made with three-Michelin-star chef Anne-Sophie Pic.",
   },
   {
-    name: "Amazon item (name to come)",
+    name: "Breville Commercial Smoking Gun Pro (CSM700)",
     store: "Amazon",
+    image: "/images/wish/smoker.webp",
     url: "https://www.amazon.com/dp/B01MSB5USZ",
-    why: "Dyllan to add a line about this one.",
+    why: "Cold smoke under a cloche at the table: hickory over a dessert, applewood through a cocktail.",
   },
 ];
 
