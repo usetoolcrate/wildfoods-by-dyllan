@@ -70,7 +70,7 @@ export function GiftPage() {
               entered at checkout for tickets to Dyllan's dinners and workshops on this site.
             </p>
             <p className="tk-about">
-              Rather give him something for the kitchen? See <a href="/wish-list"><u>Dyllan's wish list</u></a>.
+              Want to thank Dyllan himself? His <a href="/wish-list"><u>kitchen wish list</u></a> has gear you can buy and ship straight to him.
             </p>
           </div>
           {mode === "closed" ? (

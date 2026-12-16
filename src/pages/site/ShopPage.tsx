@@ -10,7 +10,7 @@ ${renderPageHero({
   sub: "A Wild Foods by Dyllan gift certificate, from $15 to $150, good toward his dinners and workshops.",
   image: { src: "/images/g-raspberry-tart.jpg", alt: "A raspberry tart topped with meringue kisses and mint" },
   surface: "s-sand",
-  cta: `<a class="btn" href="/gift-certificates">Buy a gift certificate</a><a href="/wish-list"><u>Or give gear from Dyllan's wish list</u></a>`,
+  cta: `<a class="btn" href="/gift-certificates">Buy a gift certificate</a><a href="/wish-list"><u>Or buy Dyllan something from his kitchen wish list</u></a>`,
 })}
 
 ${renderBook({
