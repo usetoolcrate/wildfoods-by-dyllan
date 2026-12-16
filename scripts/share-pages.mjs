@@ -73,13 +73,11 @@ const PAGES = [
     image: "contact",
   },
   {
-    // Draft until Alexander approves it; drop noindex at go-live.
     file: "wish-list.html",
     path: "/wish-list",
     title: "Chef's Wish List — Wild Foods by Dyllan",
     description: "Kitchen gear Chef Dyllan Dale has his eye on. Buy it from the store and have it shipped to him; it goes straight into the next menu.",
     image: "wish-list",
-    noindex: true,
   },
   {
     // Texted to Dyllan, so it needs a real preview; kept out of search.

@@ -69,6 +69,9 @@ export function GiftPage() {
               Pick an amount from $15 to $150. Right after paying you get a printable certificate with a one-time code, which is
               entered at checkout for tickets to Dyllan's dinners and workshops on this site.
             </p>
+            <p className="tk-about">
+              Rather give him something for the kitchen? See <a href="/wish-list"><u>Dyllan's wish list</u></a>.
+            </p>
           </div>
           {mode === "closed" ? (
             <div className="tk-card">

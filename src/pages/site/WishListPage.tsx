@@ -1,5 +1,4 @@
 import { V2Page, Html, renderHeader, renderFooter, renderBook, EMAIL } from "@/pages/v2";
-import { NoIndex } from "@/pages/site/TicketPages";
 
 /* Chef's wish list (Dyllan, 2026-12-14): kitchen gear he would love, so guests
    and fans can buy him something. Buyers order from the store and ship to
@@ -78,7 +77,6 @@ function renderWish(w: Wish): string {
 }
 
 const STYLES = `
-  .v2 .wl-draft{background:#fff4d6;border-bottom:1px solid #e6cf8f;font-size:14px;padding:10px 0;text-align:center;}
   .v2 .wl-h1{font-size:clamp(42px,5.4vw,74px);line-height:1.0;margin:22px 0 24px;}
   .v2 .wl-intro{max-width:680px;color:var(--ink-2);margin:0 0 48px;}
   .v2 .wl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:28px;}
@@ -99,8 +97,7 @@ const STYLES = `
   @media (max-width:760px){ .v2 .wl-how{grid-template-columns:minmax(0,1fr);} }
 `;
 
-const BODY = `<div class="wl-draft">Draft for review: not linked from the site and hidden from search.</div>
-${renderHeader("/wish-list")}
+const BODY = `${renderHeader("/wish-list")}
 <section class="sec s-paper">
   <div class="c">
     <div class="label">Chef's wish list</div>
@@ -122,7 +119,6 @@ ${renderFooter()}`;
 export function WishListPage() {
   return (
     <V2Page title="Chef's Wish List | Wild Foods by Dyllan">
-      <NoIndex />
       <style dangerouslySetInnerHTML={{ __html: STYLES }} />
       <Html html={BODY} />
     </V2Page>
