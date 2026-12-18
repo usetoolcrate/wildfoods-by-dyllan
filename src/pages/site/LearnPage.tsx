@@ -71,9 +71,9 @@ const BODY = `<section class="sec s-paper" id="foraging-walks">
       <div class="topic"><h3>Foraging education</h3><p>Ozarks plant identification, ethics, seasonality, and responsible harvesting.</p></div>
     </div>
     ${renderRates([
-      { name: "Per hour", price: "$100", note: "Talks and classes tailored to your audience and time frame." },
-      { name: "Half day", price: "$300" },
-      { name: "Full day", price: "$500", note: "Rates may vary for travel, multi-day engagements, or custom curriculum." },
+      { name: "Per hour", price: "$200", note: "Talks and classes tailored to your audience and time frame." },
+      { name: "Half day", price: "$350" },
+      { name: "Full day", price: "$600", note: "Rates may vary for travel, multi-day engagements, or custom curriculum." },
     ])}
   </div>
 </section>
