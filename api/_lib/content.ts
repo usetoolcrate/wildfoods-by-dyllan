@@ -52,6 +52,7 @@ export function ensureContent(): Promise<void> {
     await seedOnce("seed.recipes.pawpaw-mustard.notes", moveMustardNotes);
     await seedOnce("seed.events.fermentation-2027", seedFermentationClass);
     await seedOnce("seed.events.fermentation-2027.photos", addFermentationPhotos);
+    await seedOnce("seed.events.forest-to-table-2027", seedForestToTable);
     await seedOnce("seed.settings.google-reviews-url.v2", setGoogleReviewsUrl);
   })().catch((err) => {
     ready = null;
@@ -209,6 +210,55 @@ async function addFermentationPhotos() {
   await sql`
     UPDATE ticket_events SET photos = ${JSON.stringify(FERMENTATION_PHOTOS)}::text::jsonb, photo = NULL, updated_at = now()
     WHERE slug = 'the-art-of-fermentation-2027-01-09' AND photos = '["/images/events/fermentation-jars.jpg"]'::jsonb
+  `;
+}
+
+// The June 2027 retreat, from Dyllan's 12/19 email, lightly trimmed to fit the 2,000-character
+// About field. A draft on purpose: checkout would add Missouri sales tax to a Wisconsin event,
+// add-ons have no limit (the lodge has five beds), and he still owes a start time and photos.
+const FOREST_TO_TABLE_ABOUT = `Join Wild Foods by Dyllan and Melissa Ketelsen (Chicory Chickadee) for an intimate weekend celebrating wild foods, fungi, elevated cuisine and our connection to nature.
+
+Nestled within Wisconsin’s beautiful Driftless Region, this experience brings together guided foraging, wild food education and exceptional culinary craftsmanship.
+
+Saturday, June 26
+• Guided foraging and mushroom identification
+• Wild food education and responsible harvesting
+• An elevated five-course wild food dinner showcasing seasonal and foraged ingredients
+• Optional overnight camping and lodging
+
+Sunday, June 27
+• A specially prepared wild food breakfast for overnight guests
+
+Your hosts
+Melissa Ketelsen of Chicory Chickadee is a Wisconsin-based forager, mushroom educator and content creator passionate about fungi, ecological conservation and wild foods.
+
+Chef Dyllan Dale is a wild foods chef, certified mushroom inspector and foraging educator with nearly 15 years of professional culinary experience.
+
+The location
+Defiance Springs is a secluded retreat nestled within a 110-acre valley near Viroqua, Wisconsin, with wooded bluffs, natural springs, a trout stream, maintained hiking trails, saunas and a wooden hot tub. The property will be reserved exclusively for our group. Learn more: https://defiancesprings.pplx.app
+
+Overnight accommodations (optional, subject to availability)
+• Primitive camping, complimentary: bring your own tent and camping equipment.
+• Comfort camping, $15 additional: furnished tents with mattresses, bedding and lighting.
+• Communal lodge, $30 additional: shared sleeping loft with five beds, climate control and a full bathroom.
+
+Limited to 25 guests.`;
+
+async function seedForestToTable() {
+  const sql = getSql();
+  const found = (await sql`
+    SELECT 1 FROM ticket_events WHERE event_date = '2027-06-26'::date AND name ILIKE '%forest to table%'
+  `) as unknown[];
+  if (found.length) return;
+  const addOns = [
+    { key: "comfort-camping", name: "Comfort camping", price_cents: 1500 },
+    { key: "communal-lodge", name: "Communal lodge", price_cents: 3000 },
+  ];
+  await sql`
+    INSERT INTO ticket_events (slug, name, event_date, time_label, location, about, price_cents, capacity, max_per_order, add_ons, status, kind)
+    VALUES ('from-forest-to-table-2027-06-26', 'From Forest to Table', '2027-06-26'::date, 'Saturday–Sunday, June 26–27', 'Defiance Springs, Viroqua, WI',
+      ${FOREST_TO_TABLE_ABOUT}, 25000, 25, 8, ${JSON.stringify(addOns)}::text::jsonb, 'draft', 'dinner')
+    ON CONFLICT (slug) DO NOTHING
   `;
 }
 
