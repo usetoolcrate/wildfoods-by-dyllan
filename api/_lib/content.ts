@@ -53,6 +53,7 @@ export function ensureContent(): Promise<void> {
     await seedOnce("seed.events.fermentation-2027", seedFermentationClass);
     await seedOnce("seed.events.fermentation-2027.photos", addFermentationPhotos);
     await seedOnce("seed.events.forest-to-table-2027", seedForestToTable);
+    await seedOnce("seed.events.forest-to-table-2027.photos", addForestToTablePhotos);
     await seedOnce("seed.settings.google-reviews-url.v2", setGoogleReviewsUrl);
   })().catch((err) => {
     ready = null;
@@ -362,4 +363,24 @@ export async function notifyInquiry(i: InquiryRow): Promise<boolean> {
     replyTo: i.email,
     idempotencyKey: `inquiry-${i.id}`,
   });
+}
+
+// Dyllan's photos of Defiance Springs, emailed 2026-12-20. The first is the main photo and the share image.
+// Only fills an empty photo list, so photos added in the admin are never overwritten.
+async function addForestToTablePhotos() {
+  const sql = getSql();
+  const photos = [
+    "barn-sunset",
+    "farmstead-fall",
+    "tent-meadow",
+    "tents-night",
+    "forest-trail",
+    "lodge-kitchen",
+    "lodge-beds",
+    "hot-tub",
+  ].map((name) => `/images/events/forest-to-table/${name}.jpg`);
+  await sql`
+    UPDATE ticket_events SET photos = ${JSON.stringify(photos)}::text::jsonb, updated_at = now()
+    WHERE slug = 'from-forest-to-table-2027-06-26' AND photos = '[]'::jsonb
+  `;
 }
