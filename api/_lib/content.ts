@@ -54,6 +54,7 @@ export function ensureContent(): Promise<void> {
     await seedOnce("seed.events.fermentation-2027.photos", addFermentationPhotos);
     await seedOnce("seed.events.forest-to-table-2027", seedForestToTable);
     await seedOnce("seed.events.forest-to-table-2027.photos", addForestToTablePhotos);
+    await seedOnce("seed.events.forest-to-table-2027.times-lodge", updateForestToTableTimesLodge);
     await seedOnce("seed.settings.google-reviews-url.v2", setGoogleReviewsUrl);
   })().catch((err) => {
     ready = null;
@@ -216,18 +217,18 @@ async function addFermentationPhotos() {
 
 // The June 2027 retreat, from Dyllan's 12/19 email, lightly trimmed to fit the 2,000-character
 // About field. A draft on purpose: checkout would add Missouri sales tax to a Wisconsin event,
-// add-ons have no limit (the lodge has five beds), and he still owes a start time and photos.
+// add-ons have no limit (the lodge has five beds). Times, photos and the lodge price per bed came 12-20/21.
 const FOREST_TO_TABLE_ABOUT = `Join Wild Foods by Dyllan and Melissa Ketelsen (Chicory Chickadee) for an intimate weekend celebrating wild foods, fungi, elevated cuisine and our connection to nature.
 
 Nestled within Wisconsin’s beautiful Driftless Region, this experience brings together guided foraging, wild food education and exceptional culinary craftsmanship.
 
-Saturday, June 26
+Saturday, June 26, from 10 AM
 • Guided foraging and mushroom identification
 • Wild food education and responsible harvesting
 • An elevated five-course wild food dinner showcasing seasonal and foraged ingredients
 • Optional overnight camping and lodging
 
-Sunday, June 27
+Sunday, June 27, wrapping up by 11 AM
 • A specially prepared wild food breakfast for overnight guests
 
 Your hosts
@@ -241,7 +242,7 @@ Defiance Springs is a secluded retreat nestled within a 110-acre valley near Vir
 Overnight accommodations (optional, subject to availability)
 • Primitive camping, complimentary: bring your own tent and camping equipment.
 • Comfort camping, $15 additional: furnished tents with mattresses, bedding and lighting.
-• Communal lodge, $30 additional: shared sleeping loft with five beds, climate control and a full bathroom.
+• Communal lodge, $30 per bed (each bed sleeps two): shared sleeping loft with five beds, climate control and a full bathroom.
 
 Limited to 25 guests.`;
 
@@ -384,3 +385,39 @@ async function addForestToTablePhotos() {
     WHERE slug = 'from-forest-to-table-2027-06-26' AND photos = '[]'::jsonb
   `;
 }
+
+// Dyllan's answers 2026-12-21: 10 AM Saturday to 11 AM Sunday; the lodge is $30 per bed, two people per bed.
+// Swaps only the original wording, so anything changed in the admin since stays as it is.
+async function updateForestToTableTimesLodge() {
+  const sql = getSql();
+  const slug = "from-forest-to-table-2027-06-26";
+  const oldAddOns = [
+    { key: "comfort-camping", name: "Comfort camping", price_cents: 1500 },
+    { key: "communal-lodge", name: "Communal lodge", price_cents: 3000 },
+  ];
+  const newAddOns = [
+    { key: "comfort-camping", name: "Comfort camping", price_cents: 1500 },
+    { key: "communal-lodge", name: "Communal lodge bed (sleeps two)", price_cents: 3000 },
+  ];
+  await sql`
+    UPDATE ticket_events SET time_label = 'Saturday 10 AM – Sunday 11 AM, June 26–27', updated_at = now()
+    WHERE slug = ${slug} AND time_label = 'Saturday–Sunday, June 26–27'
+  `;
+  await sql`
+    UPDATE ticket_events SET about = replace(replace(replace(about,
+        ${OLD_SAT_T}, ${NEW_SAT_T}),
+        ${OLD_SUN_T}, ${NEW_SUN_T}),
+        ${OLD_LODGE_T}, ${NEW_LODGE_T}), updated_at = now()
+    WHERE slug = ${slug}
+  `;
+  await sql`
+    UPDATE ticket_events SET add_ons = ${JSON.stringify(newAddOns)}::text::jsonb, updated_at = now()
+    WHERE slug = ${slug} AND add_ons = ${JSON.stringify(oldAddOns)}::text::jsonb
+  `;
+}
+const OLD_SAT_T = "Saturday, June 26\n•";
+const NEW_SAT_T = "Saturday, June 26, from 10 AM\n•";
+const OLD_SUN_T = "Sunday, June 27\n•";
+const NEW_SUN_T = "Sunday, June 27, wrapping up by 11 AM\n•";
+const OLD_LODGE_T = "• Communal lodge, $30 additional: shared sleeping loft with five beds,";
+const NEW_LODGE_T = "• Communal lodge, $30 per bed (each bed sleeps two): shared sleeping loft with five beds,";
