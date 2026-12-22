@@ -163,6 +163,8 @@ export async function ensureEventExtras() {
   await sql`ALTER TABLE ticket_events ADD COLUMN IF NOT EXISTS photo TEXT`;
   await sql`ALTER TABLE ticket_events ADD COLUMN IF NOT EXISTS photos JSONB NOT NULL DEFAULT '[]'::jsonb`;
   await sql`UPDATE ticket_events SET photos = jsonb_build_array(photo) WHERE photo IS NOT NULL AND photos = '[]'::jsonb`;
+  // A private key per event: /tickets/<slug>?preview=<key> shows a draft to whoever has the link (12-22).
+  await sql`ALTER TABLE ticket_events ADD COLUMN IF NOT EXISTS preview_key TEXT NOT NULL DEFAULT md5(random()::text || clock_timestamp()::text)`;
 }
 
 // Content Dyllan edits from /admin: signature plates, reviews, private dining

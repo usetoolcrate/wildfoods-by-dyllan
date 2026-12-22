@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { ImageResponse } from "@vercel/og";
 import { createElement as h } from "react";
 import { ensureContent } from "./_lib/content.js";
-import { getEvent } from "./_lib/tickets.js";
+import { canView, getEvent } from "./_lib/tickets.js";
 import { SITE, ticketWhen } from "./_lib/share.js";
 
 /* The 1200×630 picture a shared ticket link shows (see api/ticket-page.ts),
@@ -39,7 +39,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     await ensureContent();
     const e = await getEvent(String(req.query.slug ?? ""));
-    if (!e || !(e.status === "on_sale" || e.status === "closed")) {
+    if (!e || !canView(e, req.query.preview)) {
       res.redirect(302, `${SITE}/og/farm-to-table.jpg`);
       return;
     }

@@ -2,7 +2,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ensureContent } from "./_lib/content.js";
-import { getEvent } from "./_lib/tickets.js";
+import { canView, getEvent } from "./_lib/tickets.js";
 import { SITE, shareVersion, ticketWhen } from "./_lib/share.js";
 
 /* /tickets/:slug is rewritten here (vercel.json) so a shared ticket link
@@ -31,14 +31,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     await ensureContent();
     const e = await getEvent(String(req.query.slug ?? ""));
-    if (e && (e.status === "on_sale" || e.status === "closed")) {
-      const url = `${SITE}/tickets/${e.slug}`;
+    if (e && canView(e, req.query.preview)) {
+      // A draft opened with its preview link: same card, but the link keeps the key and search engines skip it.
+      const draft = e.status === "draft";
+      const key = draft ? `preview=${encodeURIComponent(e.preview_key)}` : "";
+      const url = `${SITE}/tickets/${e.slug}${draft ? `?${key}` : ""}`;
       const title = `${e.name} — Wild Foods by Dyllan`;
       const price = e.price_cents ? ` · $${(e.price_cents / 100).toLocaleString("en-US")} per person` : "";
       const intro = e.about.split(/\n\s*\n/)[0];
       const lead = `${ticketWhen(e)}${e.location ? ` · ${e.location}` : ""}${price}.`;
       const description = `${lead} ${intro.length > 170 ? `${intro.slice(0, intro.lastIndexOf(" ", 167))}…` : intro}`;
-      const image = `${SITE}/api/ticket-image?slug=${encodeURIComponent(e.slug)}&v=${shareVersion(e)}`;
+      const image = `${SITE}/api/ticket-image?slug=${encodeURIComponent(e.slug)}&v=${shareVersion(e)}${draft ? `&${key}` : ""}`;
       html = html.replace(
         BLOCK,
         `<!-- share -->
@@ -57,7 +60,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     <meta name="twitter:title" content="${esc(e.name)}" />
     <meta name="twitter:description" content="${esc(description)}" />
     <meta name="twitter:image" content="${image}" />
-    <meta name="theme-color" content="#1f3327" />${e.test ? '\n    <meta name="robots" content="noindex" />' : ""}
+    <meta name="theme-color" content="#1f3327" />${e.test || draft ? '\n    <meta name="robots" content="noindex" />' : ""}
     <!-- /share -->`,
       );
     }

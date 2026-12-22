@@ -18,7 +18,7 @@ type TicketEvent = {
   taxPercent: number | null;
   maxPerOrder: number;
   addOns: AddOn[];
-  status: "on_sale" | "closed";
+  status: "draft" | "on_sale" | "closed";
   seatsLeft: number | null;
   test: boolean;
   partner: string | null;
@@ -118,6 +118,8 @@ export function TicketPage() {
   const { slug = "" } = useParams();
   const [params] = useSearchParams();
   const released = params.get("release");
+  // A draft opened with its private preview link (from the admin): shown as it will look, no checkout.
+  const preview = params.get("preview");
   const [mode, setMode] = useState<string>();
   const [event, setEvent] = useState<TicketEvent | null>();
   const [seats, setSeats] = useState(0); // set on first load: 2 for dinners, 1 for classes
@@ -126,13 +128,13 @@ export function TicketPage() {
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    const res = await fetch(`/api/tickets?action=event&slug=${encodeURIComponent(slug)}`);
+    const res = await fetch(`/api/tickets?action=event&slug=${encodeURIComponent(slug)}${preview ? `&preview=${encodeURIComponent(preview)}` : ""}`);
     if (!res.ok) return setEvent(null);
     const data = await res.json();
     setMode(data.mode);
     setEvent(data.event);
     setSeats((s) => Math.max(1, Math.min(s || (data.event.kind === "workshop" ? 1 : 2), data.event.seatsLeft ?? 1, data.event.maxPerOrder)));
-  }, [slug]);
+  }, [slug, preview]);
 
   useEffect(() => {
     (async () => {
@@ -176,12 +178,16 @@ export function TicketPage() {
     }
   }
 
-  const closed = event && (event.status !== "on_sale" || left < 1);
+  const draft = event?.status === "draft";
+  const closed = event && !draft && (event.status !== "on_sale" || left < 1);
 
   return (
     <V2Page title={event ? `${event.name} — Tickets — Wild Foods by Dyllan` : "Tickets — Wild Foods by Dyllan"}>
-      {event?.test ? <NoIndex /> : null}
+      {event?.test || draft ? <NoIndex /> : null}
       <TestBar mode={mode} />
+      {draft ? (
+        <div className="testbar">Preview — this page is not public yet, and tickets are not on sale. Only people with this link can see it.</div>
+      ) : null}
       <Html html={renderHeader("/farm-to-table")} />
       <section className="sec s-paper">
         <div className="c">
@@ -213,7 +219,7 @@ export function TicketPage() {
                   {event.location ? <span>{event.location}</span> : null}
                 </div>
                 {/* On phones the ticket box sits below a long description; this jumps to it. */}
-                {!event.partner && !closed ? (
+                {!event.partner && !closed && !draft ? (
                   <a className="tlink tk-jump" href="#buy">
                     Buy tickets — {money(event.priceCents ?? 0)}
                   </a>
@@ -289,8 +295,8 @@ export function TicketPage() {
                       <span>Total</span>
                       <strong>{money(total)}</strong>
                     </div>
-                    <button type="button" className="btn full" onClick={buy} disabled={busy}>
-                      {busy ? "Opening checkout…" : "Continue to payment"}
+                    <button type="button" className="btn full" onClick={buy} disabled={busy || draft}>
+                      {draft ? "Not on sale yet" : busy ? "Opening checkout…" : "Continue to payment"}
                     </button>
                     <p className="tk-note">
                       Discount and gift certificate codes go on the next page. Your seats are held for 30 minutes while you pay. After

@@ -19,6 +19,7 @@ import {
   reconcileGift,
   reconcileOrder,
   recentCheckouts,
+  canView,
   seatsTaken,
   settleCheckouts,
 } from "./_lib/tickets.js";
@@ -144,7 +145,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (req.method === "GET" && action === "event") {
       const e = await getEvent(clean(req.query.slug, 80));
-      if (!e || e.status === "draft") {
+      if (!e || !canView(e, req.query.preview)) {
         res.status(404).json({ error: "Event not found" });
         return;
       }

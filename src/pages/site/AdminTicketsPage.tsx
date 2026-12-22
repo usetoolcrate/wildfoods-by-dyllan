@@ -23,6 +23,7 @@ type AdminEvent = {
   max_per_order: number;
   add_ons: AddOn[];
   status: "draft" | "on_sale" | "closed";
+  preview_key?: string;
   test: boolean;
   kind: "dinner" | "workshop";
   partner: string | null;
@@ -585,7 +586,20 @@ export function AdminTicketsPage() {
                     </a>
                     {e.test ? <span style={badge("#7a7a7a")}>test</span> : null}
                   </td>
-                  <td style={cell}>{STATUS_LABEL[e.status]}</td>
+                  <td style={cell}>
+                    {STATUS_LABEL[e.status]}
+                    {e.status === "draft" && e.preview_key ? (
+                      <a
+                        href={`/tickets/${e.slug}?preview=${e.preview_key}`}
+                        target="_blank"
+                        rel="noopener"
+                        style={{ display: "block", fontSize: 13 }}
+                        title="A private link that shows this draft as it will look. Send it to anyone who should see it before it goes on sale."
+                      >
+                        Preview link
+                      </a>
+                    ) : null}
+                  </td>
                   <td style={cell}>
                     {e.partner ? `Sold by ${e.partner}` : `${e.sold} / ${e.capacity}`}
                     {e.held ? <span style={{ color: "var(--ink-soft)" }}> (+{e.held} in checkout)</span> : null}

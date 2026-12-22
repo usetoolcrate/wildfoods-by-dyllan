@@ -55,6 +55,7 @@ export function ensureContent(): Promise<void> {
     await seedOnce("seed.events.forest-to-table-2027", seedForestToTable);
     await seedOnce("seed.events.forest-to-table-2027.photos", addForestToTablePhotos);
     await seedOnce("seed.events.forest-to-table-2027.times-lodge", updateForestToTableTimesLodge);
+    await seedOnce("seed.events.forest-to-table-2027.preview-key", setForestToTablePreviewKey);
     await seedOnce("seed.settings.google-reviews-url.v2", setGoogleReviewsUrl);
   })().catch((err) => {
     ready = null;
@@ -421,3 +422,10 @@ const OLD_SUN_T = "Sunday, June 27\n•";
 const NEW_SUN_T = "Sunday, June 27, wrapping up by 11 AM\n•";
 const OLD_LODGE_T = "• Communal lodge, $30 additional: shared sleeping loft with five beds,";
 const NEW_LODGE_T = "• Communal lodge, $30 per bed (each bed sleeps two): shared sleeping loft with five beds,";
+
+// A known preview key for the retreat draft, so its preview link could be texted to Dyllan
+// before anyone opened the admin (12-22). Every other event gets a random key on its own.
+async function setForestToTablePreviewKey() {
+  const sql = getSql();
+  await sql`UPDATE ticket_events SET preview_key = 'f08fcf6fc777bf2c1f97' WHERE slug = 'from-forest-to-table-2027-06-26'`;
+}

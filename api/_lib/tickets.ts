@@ -36,6 +36,8 @@ export type EventRow = {
   // Optional logos: the venue or farm hosting it, a wine partner…
   logos: { src: string; name: string }[];
   photos: string[];
+  // Opens a draft's page for whoever has the link; never sent to the public.
+  preview_key: string;
 };
 
 export type OrderRow = {
@@ -89,10 +91,16 @@ export async function getEvent(slug: string): Promise<EventRow | null> {
   const sql = getSql();
   const rows = (await sql`
     SELECT id, slug, name, to_char(event_date, 'YYYY-MM-DD') AS date, time_label, location, about,
-      price_cents, capacity, max_per_order, add_ons, status, test, kind, partner, ticket_links, logos, photos
+      price_cents, capacity, max_per_order, add_ons, status, test, kind, partner, ticket_links, logos, photos, preview_key
     FROM ticket_events WHERE slug = ${slug}
   `) as EventRow[];
   return rows[0] ?? null;
+}
+
+// Who may see an event's page: anyone once it is on sale or closed; a draft only with its preview link.
+export function canView(e: EventRow, preview: unknown): boolean {
+  if (e.status !== "draft") return true;
+  return typeof preview === "string" && preview.length >= 16 && preview === e.preview_key;
 }
 
 // Every event, for the admin page.
@@ -100,7 +108,7 @@ export async function listAllEvents(): Promise<EventRow[]> {
   const sql = getSql();
   return (await sql`
     SELECT id, slug, name, to_char(event_date, 'YYYY-MM-DD') AS date, time_label, location, about,
-      price_cents, capacity, max_per_order, add_ons, status, test, kind, partner, ticket_links, logos, photos
+      price_cents, capacity, max_per_order, add_ons, status, test, kind, partner, ticket_links, logos, photos, preview_key
     FROM ticket_events ORDER BY event_date DESC, id DESC
   `) as EventRow[];
 }
