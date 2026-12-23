@@ -129,7 +129,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             (SELECT COUNT(*)::int FROM plates WHERE published) AS plates,
             (SELECT COUNT(*)::int FROM reviews WHERE shown) AS reviews,
             (SELECT COUNT(*)::int FROM reviews WHERE is_new) AS new_reviews,
-            (SELECT COUNT(*)::int FROM ticket_events WHERE status IN ('on_sale', 'closed') AND event_date >= (now() AT TIME ZONE 'America/Chicago')::date) AS upcoming
+            (SELECT COUNT(*)::int FROM ticket_events WHERE status IN ('early_list', 'on_sale', 'closed') AND event_date >= (now() AT TIME ZONE 'America/Chicago')::date) AS upcoming
         `) as Record<string, number>[];
         res.status(200).json(n[0] ?? {});
         return;

@@ -37,7 +37,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const key = draft ? `preview=${encodeURIComponent(e.preview_key)}` : "";
       const url = `${SITE}/tickets/${e.slug}${draft ? `?${key}` : ""}`;
       const title = `${e.name} — Wild Foods by Dyllan`;
-      const price = e.price_cents ? ` · $${(e.price_cents / 100).toLocaleString("en-US")} per person` : "";
+      const price = e.price_cents && e.status !== "early_list" ? ` · $${(e.price_cents / 100).toLocaleString("en-US")} per person` : "";
       const intro = e.about.split(/\n\s*\n/)[0];
       const lead = `${ticketWhen(e)}${e.location ? ` · ${e.location}` : ""}${price}.`;
       const description = `${lead} ${intro.length > 170 ? `${intro.slice(0, intro.lastIndexOf(" ", 167))}…` : intro}`;

@@ -22,7 +22,7 @@ type AdminEvent = {
   capacity: number | null;
   max_per_order: number;
   add_ons: AddOn[];
-  status: "draft" | "on_sale" | "closed";
+  status: "draft" | "early_list" | "on_sale" | "closed";
   preview_key?: string;
   test: boolean;
   kind: "dinner" | "workshop";
@@ -79,7 +79,7 @@ type Draft = {
   price: string;
   capacity: string;
   maxPerOrder: string;
-  status: "draft" | "on_sale" | "closed";
+  status: "draft" | "early_list" | "on_sale" | "closed";
   test: boolean;
   addOns: { name: string; price: string }[];
   kind: "dinner" | "workshop";
@@ -110,7 +110,8 @@ const EMPTY: Draft = {
   photos: [],
 };
 
-const STATUS_LABEL = { draft: "Draft (hidden)", on_sale: "On sale", closed: "Closed" };
+const STATUS_LABEL = { draft: "Draft (hidden)", early_list: "Early list (public, no prices)", on_sale: "On sale", closed: "Closed" };
+type Interest = { id: number; event_id: number; name: string | null; email: string; created_at: string };
 const field: React.CSSProperties = { width: "100%", padding: "8px 10px", border: "1px solid var(--line)", fontFamily: "Georgia, serif", fontSize: 15, marginBottom: 14, background: "#fff" };
 const cell: React.CSSProperties = { padding: "8px 10px", borderBottom: "1px solid var(--line)", textAlign: "left", verticalAlign: "top", fontSize: 14 };
 const badge = (bg: string): React.CSSProperties => ({ display: "inline-block", fontFamily: "'Courier New', monospace", fontSize: 11, padding: "2px 7px", background: bg, color: "#fff", marginLeft: 8, verticalAlign: "middle" });
@@ -311,7 +312,7 @@ function EventForm({ initial, onDone }: { initial: Draft; onDone: () => void }) 
         </div>
       ))}
       <div style={{ display: "flex", gap: 14, alignItems: "center", marginBottom: 16, flexWrap: "wrap" }}>
-        {d.photos.length >= 8 ? null : (
+        {d.photos.length >= 12 ? null : (
           <input
             type="file"
             accept="image/*"
@@ -386,6 +387,46 @@ function EventForm({ initial, onDone }: { initial: Draft; onDone: () => void }) 
         Cancel
       </button>
     </form>
+  );
+}
+
+// People who joined an early list event's signup. They were promised they'd hear first, so Dyllan emails them before tickets go on sale.
+function EarlyList({ people }: { people: Interest[] }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <section style={{ margin: "0 0 28px" }}>
+      <h3 style={{ fontSize: 20, marginBottom: 4 }}>Early list · {people.length} {people.length === 1 ? "person" : "people"}</h3>
+      <p style={{ color: "var(--ink-soft)", fontSize: 14, marginTop: 0 }}>
+        They asked to hear first when tickets open. Email them (Bcc, so they don't see each other's addresses) before you set this event to On sale.
+      </p>
+      {people.length ? (
+        <>
+          <button
+            type="button"
+            className="no-print"
+            style={{ ...secondaryButtonStyle, marginBottom: 12 }}
+            onClick={() => {
+              navigator.clipboard?.writeText(people.map((p) => p.email).join(", ")).then(() => setCopied(true));
+            }}
+          >
+            {copied ? "Copied" : "Copy all emails"}
+          </button>
+          <table style={{ width: "100%", borderCollapse: "collapse", background: "#fff" }}>
+            <tbody>
+              {people.map((p) => (
+                <tr key={p.id}>
+                  <td style={{ ...cell, width: "35%" }}>{p.name || "—"}</td>
+                  <td style={cell}>{p.email}</td>
+                  <td style={{ ...cell, color: "var(--ink-soft)", whiteSpace: "nowrap" }}>{new Date(p.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      ) : (
+        <p>Nobody yet.</p>
+      )}
+    </section>
   );
 }
 
@@ -465,7 +506,7 @@ function GuestList({ event, orders, onCredit }: { event: AdminEvent; orders: Adm
 
 export function AdminTicketsPage() {
   const [authed, setAuthed] = useState<boolean | null>(null);
-  const [data, setData] = useState<{ mode: string; events: AdminEvent[]; orders: AdminOrder[]; gifts: AdminGift[] } | null>(null);
+  const [data, setData] = useState<{ mode: string; events: AdminEvent[]; orders: AdminOrder[]; gifts: AdminGift[]; interest?: Interest[] } | null>(null);
   const [editing, setEditing] = useState<Draft | null>(null);
   const [viewing, setViewing] = useState<number | null>(null);
   const [notice, setNotice] = useState("");
@@ -550,6 +591,9 @@ export function AdminTicketsPage() {
           }}
         />
       ) : null}
+      {viewed && data && (viewed.status === "early_list" || data.interest?.some((p) => p.event_id === viewed.id)) ? (
+        <EarlyList people={(data.interest ?? []).filter((p) => p.event_id === viewed.id)} />
+      ) : null}
       {viewed && data ? (
         <GuestList event={viewed} orders={data.orders.filter((o) => o.event_id === viewed.id)} onCredit={credit} />
       ) : null}
@@ -602,6 +646,11 @@ export function AdminTicketsPage() {
                   </td>
                   <td style={cell}>
                     {e.partner ? `Sold by ${e.partner}` : `${e.sold} / ${e.capacity}`}
+                    {e.status === "early_list" || data.interest?.some((p) => p.event_id === e.id) ? (
+                      <span style={{ display: "block", fontSize: 13, color: "var(--ink-soft)" }}>
+                        {(data.interest ?? []).filter((p) => p.event_id === e.id).length} on early list
+                      </span>
+                    ) : null}
                     {e.held ? <span style={{ color: "var(--ink-soft)" }}> (+{e.held} in checkout)</span> : null}
                   </td>
                   <td style={cell}>

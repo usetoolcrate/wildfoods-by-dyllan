@@ -27,7 +27,8 @@ export type EventRow = {
   capacity: number | null;
   max_per_order: number;
   add_ons: AddOn[];
-  status: "draft" | "on_sale" | "closed";
+  // early_list: public, no prices, a signup instead of checkout (while Dyllan sets the pricing).
+  status: "draft" | "early_list" | "on_sale" | "closed";
   test: boolean;
   kind: "dinner" | "workshop";
   // Set for partner dinners: the partner sells the tickets at these links.
@@ -113,14 +114,14 @@ export async function listAllEvents(): Promise<EventRow[]> {
   `) as EventRow[];
 }
 
-// What the public site lists: upcoming, on sale or closed, never test events.
+// What the public site lists: upcoming, early list, on sale or closed, never test events.
 export async function listPublicEvents(): Promise<EventRow[]> {
   const sql = getSql();
   return (await sql`
     SELECT id, slug, name, to_char(event_date, 'YYYY-MM-DD') AS date, time_label, location, about,
       price_cents, capacity, max_per_order, add_ons, status, test, kind, partner, ticket_links, logos, photos
     FROM ticket_events
-    WHERE status IN ('on_sale', 'closed') AND NOT test AND event_date >= (now() AT TIME ZONE 'America/Chicago')::date
+    WHERE status IN ('early_list', 'on_sale', 'closed') AND NOT test AND event_date >= (now() AT TIME ZONE 'America/Chicago')::date
     ORDER BY event_date ASC, id ASC
   `) as EventRow[];
 }

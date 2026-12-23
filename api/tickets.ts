@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getSql } from "./_lib/db.js";
 import { ensureContent } from "./_lib/content.js";
 import { isTestMode, stripe } from "./_lib/stripe.js";
+import { emailDyllan } from "./_lib/email.js";
 import {
   type EventRow,
   type GiftRow,
@@ -35,6 +36,8 @@ const GIFT_MAX = 15000;
 
 function publicEvent(e: EventRow, taken: number) {
   const partner = Boolean(e.partner);
+  // An early list event shows no prices of any kind until Dyllan has set them.
+  const early = e.status === "early_list";
   return {
     slug: e.slug,
     name: e.name,
@@ -42,13 +45,13 @@ function publicEvent(e: EventRow, taken: number) {
     time: e.time_label,
     location: e.location,
     about: e.about,
-    priceCents: e.price_cents,
+    priceCents: early ? null : e.price_cents,
     // Partners sell their own tickets; only checkout here adds the tax.
-    taxPercent: partner ? null : SALES_TAX_PERCENT,
+    taxPercent: partner || early ? null : SALES_TAX_PERCENT,
     maxPerOrder: e.max_per_order,
-    addOns: e.add_ons,
+    addOns: early ? [] : e.add_ons,
     status: e.status,
-    seatsLeft: partner ? null : Math.max(0, (e.capacity ?? 0) - taken),
+    seatsLeft: partner || early ? null : Math.max(0, (e.capacity ?? 0) - taken),
     test: e.test,
     kind: e.kind,
     partner: e.partner,
@@ -331,6 +334,48 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return;
       }
       res.status(200).json({ mode, gift: publicGift(await reconcileGift(rows[0])) });
+      return;
+    }
+
+    if (req.method === "POST" && action === "interest") {
+      const b = req.body ?? {};
+      // Hidden field real visitors never see; bots that fill it get a quiet success.
+      if (clean(b.website)) {
+        res.status(200).json({ ok: true });
+        return;
+      }
+      const e = await getEvent(clean(b.slug, 80));
+      if (!e || e.status !== "early_list") {
+        res.status(409).json({ error: "The early list for this event is closed." });
+        return;
+      }
+      const name = clean(b.name, 120) || null;
+      const email = clean(b.email, 200).toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        res.status(400).json({ error: "Please add a valid email." });
+        return;
+      }
+      // Signing up twice is fine: the second time changes nothing and sends Dyllan nothing.
+      const rows = (await sql`
+        INSERT INTO event_interest (event_id, name, email) VALUES (${e.id}, ${name}, ${email})
+        ON CONFLICT (event_id, email) DO NOTHING
+        RETURNING id
+      `) as { id: number }[];
+      if (rows[0]) {
+        const count = (await sql`SELECT COUNT(*)::int AS n FROM event_interest WHERE event_id = ${e.id}`) as { n: number }[];
+        const n = count[0]?.n ?? 1;
+        try {
+          await emailDyllan({
+            subject: `Early list: ${name || email} for ${e.name}`,
+            text: `${name || "(no name given)"}\n${email}\n\njoined the early list for ${e.name}. ${n} ${n === 1 ? "person is" : "people are"} on it so far.\n\nThe whole list (with a button to copy every email) is at https://wildfoodsbydyllan.com/admin/tickets under "Guest list" for this event. They were promised they'd hear first, so email them before you put tickets on sale.`,
+            replyTo: email,
+            idempotencyKey: `interest-${rows[0].id}`,
+          });
+        } catch (err) {
+          console.error("early list email failed", err);
+        }
+      }
+      res.status(200).json({ ok: true });
       return;
     }
 

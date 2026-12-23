@@ -784,7 +784,7 @@ export type SiteEvent = {
   location: string;
   about: string;
   priceCents: number | null;
-  status: "on_sale" | "closed";
+  status: "early_list" | "on_sale" | "closed";
   seatsLeft: number | null;
   kind: "dinner" | "workshop";
   partner: string | null;
@@ -817,6 +817,9 @@ export function renderDinnerList(opts: { dinnersOnly?: boolean; classesOnly?: bo
               if (e.status !== "closed") {
                 links = e.ticketLinks.map((t) => `<a class="tlink" href="${t.url}" target="_blank" rel="noopener">${t.label}</a>`).join("");
               }
+            } else if (e.status === "early_list") {
+              sold = "Tickets open soon";
+              links = `<a class="tlink" href="/tickets/${e.slug}">Join the early list</a>`;
             } else {
               const out = e.status !== "on_sale" || (e.seatsLeft ?? 0) < 1;
               sold = out ? ((e.seatsLeft ?? 0) < 1 ? "Sold out" : "Sales closed") : (e.seatsLeft ?? 99) <= 10 ? `${e.seatsLeft} seat${e.seatsLeft === 1 ? "" : "s"} left` : "";

@@ -48,7 +48,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const photo = await photoData(e.photos[0] ?? FALLBACK[e.kind], origin);
 
     const label = [e.kind === "workshop" ? "Class" : "Dinner", e.location].filter(Boolean).join(" · ");
-    const price = e.partner ? `With ${e.partner}` : e.price_cents ? `$${(e.price_cents / 100).toLocaleString("en-US")} per person` : "";
+    const price = e.partner ? `With ${e.partner}` : e.status === "early_list" ? "Early list now open" : e.price_cents ? `$${(e.price_cents / 100).toLocaleString("en-US")} per person` : "";
     const size = e.name.length <= 26 ? 66 : e.name.length <= 44 ? 56 : 46;
 
     const card = h(

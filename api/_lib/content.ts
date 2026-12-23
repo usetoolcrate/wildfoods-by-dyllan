@@ -56,6 +56,7 @@ export function ensureContent(): Promise<void> {
     await seedOnce("seed.events.forest-to-table-2027.photos", addForestToTablePhotos);
     await seedOnce("seed.events.forest-to-table-2027.times-lodge", updateForestToTableTimesLodge);
     await seedOnce("seed.events.forest-to-table-2027.preview-key", setForestToTablePreviewKey);
+    await seedOnce("seed.events.forest-to-table-2027.early-list", openForestToTableEarlyList);
     await seedOnce("seed.settings.google-reviews-url.v2", setGoogleReviewsUrl);
   })().catch((err) => {
     ready = null;
@@ -241,9 +242,9 @@ The location
 Defiance Springs is a secluded retreat nestled within a 110-acre valley near Viroqua, Wisconsin, with wooded bluffs, natural springs, a trout stream, maintained hiking trails, saunas and a wooden hot tub. The property will be reserved exclusively for our group. Learn more: https://defiancesprings.pplx.app
 
 Overnight accommodations (optional, subject to availability)
-• Primitive camping, complimentary: bring your own tent and camping equipment.
-• Comfort camping, $15 additional: furnished tents with mattresses, bedding and lighting.
-• Communal lodge, $30 per bed (each bed sleeps two): shared sleeping loft with five beds, climate control and a full bathroom.
+• Primitive camping: bring your own tent and camping equipment.
+• Comfort camping: furnished tents with mattresses, bedding and lighting.
+• Communal lodge: shared sleeping loft with five beds (each bed sleeps two), climate control and a full bathroom.
 
 Limited to 25 guests.`;
 
@@ -425,6 +426,31 @@ const NEW_LODGE_T = "• Communal lodge, $30 per bed (each bed sleeps two): shar
 
 // A known preview key for the retreat draft, so its preview link could be texted to Dyllan
 // before anyone opened the admin (12-22). Every other event gets a random key on its own.
+// Dyllan, 12-23: launch the retreat now, with no prices while he works them out, and an
+// early list signup instead of tickets. Takes the prices out of the text, adds Melissa's photo
+// second, and opens the early list. Only touches the event while it is still the untouched draft.
+async function openForestToTableEarlyList() {
+  const sql = getSql();
+  const rows = (await sql`
+    SELECT id, status, about, photos FROM ticket_events WHERE slug = 'from-forest-to-table-2027-06-26'
+  `) as { id: number; status: string; about: string; photos: string[] }[];
+  const e = rows[0];
+  if (!e || e.status !== "draft") return;
+  const about = e.about
+    .replace("• Primitive camping, complimentary: bring", "• Primitive camping: bring")
+    .replace("• Comfort camping, $15 additional: furnished", "• Comfort camping: furnished")
+    .replace(
+      "• Communal lodge, $30 per bed (each bed sleeps two): shared sleeping loft with five beds, climate",
+      "• Communal lodge: shared sleeping loft with five beds (each bed sleeps two), climate",
+    );
+  const melissa = "/images/events/forest-to-table/melissa.jpg";
+  const photos = e.photos.includes(melissa) ? e.photos : [...e.photos.slice(0, 1), melissa, ...e.photos.slice(1)];
+  await sql`
+    UPDATE ticket_events SET status = 'early_list', about = ${about}, photos = ${JSON.stringify(photos)}::text::jsonb, updated_at = now()
+    WHERE id = ${e.id} AND status = 'draft'
+  `;
+}
+
 async function setForestToTablePreviewKey() {
   const sql = getSql();
   await sql`UPDATE ticket_events SET preview_key = 'f08fcf6fc777bf2c1f97' WHERE slug = 'from-forest-to-table-2027-06-26'`;

@@ -165,6 +165,17 @@ export async function ensureEventExtras() {
   await sql`UPDATE ticket_events SET photos = jsonb_build_array(photo) WHERE photo IS NOT NULL AND photos = '[]'::jsonb`;
   // A private key per event: /tickets/<slug>?preview=<key> shows a draft to whoever has the link (12-22).
   await sql`ALTER TABLE ticket_events ADD COLUMN IF NOT EXISTS preview_key TEXT NOT NULL DEFAULT md5(random()::text || clock_timestamp()::text)`;
+  // The early list: people who asked to hear first when an "early_list" event's tickets open (12-23).
+  await sql`
+    CREATE TABLE IF NOT EXISTS event_interest (
+      id SERIAL PRIMARY KEY,
+      event_id INTEGER NOT NULL REFERENCES ticket_events(id),
+      name TEXT,
+      email TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      UNIQUE (event_id, email)
+    )
+  `;
 }
 
 // Content Dyllan edits from /admin: signature plates, reviews, private dining

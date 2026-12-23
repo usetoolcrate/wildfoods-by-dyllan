@@ -18,7 +18,7 @@ type TicketEvent = {
   taxPercent: number | null;
   maxPerOrder: number;
   addOns: AddOn[];
-  status: "draft" | "on_sale" | "closed";
+  status: "draft" | "early_list" | "on_sale" | "closed";
   seatsLeft: number | null;
   test: boolean;
   partner: string | null;
@@ -114,6 +114,76 @@ function Stepper({ value, min, max, onChange, label }: { value: number; min: num
 const post = (body: unknown) =>
   fetch("/api/tickets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
+// An early list event: no prices yet, just a name and email so people hear first when tickets open.
+function EarlyListCard({ slug }: { slug: string }) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState("");
+
+  async function join(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const res = await post({ action: "interest", slug, name, email, website });
+      const data = await res.json();
+      if (!res.ok) return setError(data.error || "Couldn't add you. Please try again.");
+      track("generate_lead", { event_category: "early_list", event_label: slug });
+      setDone(true);
+    } catch {
+      setError("Couldn't add you. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="tk-card" id="buy" onSubmit={join}>
+      <div className="label">Early list</div>
+      <h3 style={{ fontSize: 30, margin: "10px 0 8px" }}>Tickets open soon</h3>
+      {done ? (
+        <p className="notice" role="status">
+          You're on the early list. We'll email you when tickets open, before they go on sale to anyone else.
+        </p>
+      ) : (
+        <>
+          <p className="tk-note" style={{ marginTop: 0, marginBottom: 18 }}>
+            Pricing is still being finalized. Join the early list and you'll hear before anyone else when tickets open. With room for just 25
+            guests, we expect this weekend to fill quickly.
+          </p>
+          {error ? <p className="notice err">{error}</p> : null}
+          <label className="field">
+            <span>Name</span>
+            <input value={name} maxLength={120} autoComplete="name" onChange={(e) => setName(e.target.value)} />
+          </label>
+          <label className="field">
+            <span>Email</span>
+            <input type="email" required value={email} maxLength={200} autoComplete="email" onChange={(e) => setEmail(e.target.value)} />
+          </label>
+          {/* Hidden from people; bots fill it in. */}
+          <input
+            type="text"
+            name="website"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            style={{ position: "absolute", left: -9999, width: 1, height: 1, opacity: 0 }}
+          />
+          <button type="submit" className="btn full" disabled={busy}>
+            {busy ? "Adding you…" : "Join the early list"}
+          </button>
+          <p className="tk-note">Free to join, and no commitment. We'll only email you about this retreat.</p>
+        </>
+      )}
+    </form>
+  );
+}
+
 export function TicketPage() {
   const { slug = "" } = useParams();
   const [params] = useSearchParams();
@@ -179,7 +249,8 @@ export function TicketPage() {
   }
 
   const draft = event?.status === "draft";
-  const closed = event && !draft && (event.status !== "on_sale" || left < 1);
+  const early = event?.status === "early_list";
+  const closed = event && !draft && !early && (event.status !== "on_sale" || left < 1);
 
   return (
     <V2Page title={event ? `${event.name} — Tickets — Wild Foods by Dyllan` : "Tickets — Wild Foods by Dyllan"}>
@@ -219,7 +290,11 @@ export function TicketPage() {
                   {event.location ? <span>{event.location}</span> : null}
                 </div>
                 {/* On phones the ticket box sits below a long description; this jumps to it. */}
-                {!event.partner && !closed && !draft ? (
+                {!event.partner && early ? (
+                  <a className="tlink tk-jump" href="#buy">
+                    Join the early list
+                  </a>
+                ) : !event.partner && !closed && !draft ? (
                   <a className="tlink tk-jump" href="#buy">
                     Buy tickets — {money(event.priceCents ?? 0)}
                   </a>
@@ -245,6 +320,8 @@ export function TicketPage() {
                     </a>
                   ))}
                 </div>
+              ) : early ? (
+                <EarlyListCard slug={event.slug} />
               ) : (
               <div className="tk-card" id="buy">
                 {released ? <p className="notice">Checkout canceled — your seats were released.</p> : null}

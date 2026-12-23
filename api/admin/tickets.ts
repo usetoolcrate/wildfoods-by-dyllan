@@ -24,7 +24,7 @@ import {
    POST saveEvent     → create or update an event — Dyllan's own (tickets here) or a partner dinner (tickets at the partner's link)
    POST credit        → issue a one-time credit code for an order (the "credit instead of refund" option) */
 
-const STATUSES = new Set(["draft", "on_sale", "closed"]);
+const STATUSES = new Set(["draft", "early_list", "on_sale", "closed"]);
 
 function slugify(s: string): string {
   return s
@@ -110,6 +110,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           .filter((o) => o.status !== "open")
           .map((o) => ({ ...o, paymentUrl: o.payment_intent ? dashboardUrl(`payments/${o.payment_intent}`) : null })),
         gifts: gifts.map((g) => ({ ...g, redeemed: redeemed[g.id] ?? 0 })),
+        interest: await sql`SELECT id, event_id, name, email, created_at FROM event_interest ORDER BY created_at, id`,
       });
       return;
     }
@@ -136,7 +137,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const photos = (Array.isArray(e.photos) ? e.photos : [])
         .map((src: unknown) => clean(src, 500))
         .filter((src: string) => /^(https:\/\/|\/images\/)[^"'<>\s]+$/.test(src))
-        .slice(0, 8);
+        .slice(0, 12);
       if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !STATUSES.has(status)) {
         res.status(400).json({ error: "A name and date are required." });
         return;

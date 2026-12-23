@@ -20,6 +20,7 @@ export function ticketWhen(e: EventRow): string {
 // Changes whenever something on the share image changes, so apps that cache
 // previews by URL fetch the new one.
 export function shareVersion(e: EventRow): string {
-  const seen = [e.name, e.date, e.time_label, e.location, e.price_cents, e.kind, e.photos[0] ?? ""];
+  // The early list card has no price line, so it gets its own picture (other events keep their old URLs).
+  const seen = [e.name, e.date, e.time_label, e.location, e.price_cents, e.kind, e.photos[0] ?? "", ...(e.status === "early_list" ? ["early_list"] : [])];
   return createHash("sha1").update(JSON.stringify(seen)).digest("hex").slice(0, 10);
 }
