@@ -4,9 +4,11 @@ import {
   renderHeader,
   renderFooter,
   renderBook,
-  DinnerList,
+  renderDinnerList,
   renderRolls,
+  useSiteEvents,
   PRIVATE_CHEF_TIERS,
+  type SiteEvent,
 } from "@/pages/v2";
 import { PlateGallery } from "@/pages/site/PlateGallery";
 import { Reviews } from "@/pages/site/Reviews";
@@ -30,6 +32,39 @@ const HERO = `${renderHeader("/")}
     </figure>
   </div>
 </section>`;
+
+// The event Dyllan wants up front (12-27). The button follows its status in /admin/tickets,
+// and the section goes away when the event is unpublished or its date has passed.
+const FEATURED = { slug: "from-forest-to-table-2027-06-26", over: "2027-06-27T00:00:00-05:00" };
+
+function renderFeatured(events: SiteEvent[] | null): string {
+  const event = events?.find((e) => e.slug === FEATURED.slug);
+  if ((events && !event) || Date.now() > Date.parse(FEATURED.over)) return "";
+  // Until the events load, show the early list wording so the page doesn't jump.
+  const status = event?.status ?? "early_list";
+  const open = status === "on_sale" && (event?.seatsLeft ?? 0) > 0;
+  const note =
+    status === "early_list"
+      ? "Limited to 25 guests. Tickets open soon, and the early list hears first."
+      : open
+        ? "Limited to 25 guests. Tickets are on sale now."
+        : "Tickets are no longer on sale.";
+  const cta = status === "early_list" ? "Join the early list" : open ? "Get tickets" : "See the details";
+  return `<section class="sec s-sand" id="featured">
+  <div class="c split feat">
+    <figure class="wide">
+      <img src="/images/events/forest-to-table/barn-sunset.jpg" alt="The barn at Defiance Springs lit up at sunset, below a wooded bluff" style="object-position:center 80%;">
+    </figure>
+    <div>
+      <div class="label">Featured event · June 26–27, 2027</div>
+      <h2>From Forest to Table</h2>
+      <p>An intimate weekend of wild foods, fungi, and fine dining in Wisconsin's Driftless Region. Dyllan and forager Melissa Ketelsen (Chicory Chickadee) host guided foraging, mushroom identification, and an elevated five-course wild food dinner at Defiance Springs, near Viroqua.</p>
+      <p>${note}</p>
+      <a class="btn" href="/tickets/${FEATURED.slug}">${cta}</a>
+    </div>
+  </div>
+</section>`;
+}
 
 const DINNERS_HEAD = `    <div class="sh split">
       <div>
@@ -164,13 +199,15 @@ ${renderBook()}
 ${renderFooter()}`;
 
 export function PublicLandingPage() {
+  const events = useSiteEvents();
   return (
     <V2Page title="Wild Foods by Dyllan — Farm-to-Table Dining in the Ozarks">
       <Html html={HERO} />
+      <Html html={renderFeatured(events)} />
       <section className="sec s-pine" id="dinners">
         <div className="c">
           <Html html={DINNERS_HEAD} />
-          <DinnerList dinnersOnly />
+          <Html html={renderDinnerList({ dinnersOnly: true, events })} />
           <Html html={DINNERS_AFTER} />
         </div>
       </section>

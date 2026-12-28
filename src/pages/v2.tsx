@@ -268,6 +268,8 @@ export const V2_STYLES = String.raw`
   .v2 .split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:88px;align-items:center;}
   .v2 .split.rev{grid-template-columns:minmax(0,6fr) minmax(0,5fr);}
   .v2 .split.rev > figure{order:2;}
+  .v2 .split.feat{grid-template-columns:minmax(0,6fr) minmax(0,5fr);}
+  .v2 .split.feat .btn{margin-top:14px;}
   .v2 .split figure img{width:100%;aspect-ratio:4/5;object-fit:cover;}
   .v2 .split figure.wide img{aspect-ratio:4/3;}
   .v2 .split figcaption{font-size:13px;color:var(--ink-2);margin-top:12px;}
@@ -586,7 +588,7 @@ export const V2_STYLES = String.raw`
     .v2 .c{padding-left:28px;padding-right:28px;}
     .v2 .hd-in{flex-direction:column;justify-content:center;gap:14px;padding:18px 0;}
     .v2 .hd nav{justify-content:center;gap:6px 20px;}
-    .v2 .hero-in, .v2 .ph-in, .v2 .dish, .v2 .split, .v2 .split.rev, .v2 .area{grid-template-columns:minmax(0,1fr);gap:48px;}
+    .v2 .hero-in, .v2 .ph-in, .v2 .dish, .v2 .split, .v2 .split.rev, .v2 .split.feat, .v2 .area{grid-template-columns:minmax(0,1fr);gap:48px;}
     .v2 .split.rev > figure{order:0;}
     .v2 .hero-in{padding-top:56px;padding-bottom:80px;}
     .v2 .ph{padding:56px 0 72px;}
@@ -835,7 +837,7 @@ export function renderDinnerList(opts: { dinnersOnly?: boolean; classesOnly?: bo
       </ol>`;
 }
 
-function useSiteEvents(): SiteEvent[] | null {
+export function useSiteEvents(): SiteEvent[] | null {
   const [events, setEvents] = useState<SiteEvent[] | null>(null);
   useEffect(() => {
     let live = true;
