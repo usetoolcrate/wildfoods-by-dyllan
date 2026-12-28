@@ -74,6 +74,58 @@ function Photos({ photos, name }: { photos: string[]; name: string }) {
   );
 }
 
+// Events that open with their hosts (Dyllan, 12-28): a portrait of each host above the write-up,
+// and the photo gallery down in the part about the venue. Keyed by the event's slug.
+const HOSTED: Record<string, { hosts: { src: string; name: string; of: string }[]; venue: string }> = {
+  "from-forest-to-table-2027-06-26": {
+    hosts: [
+      { src: "/images/events/forest-to-table/dyllan.jpg", name: "Chef Dyllan Dale", of: "Wild Foods by Dyllan" },
+      { src: "/images/events/forest-to-table/melissa.jpg", name: "Melissa Ketelsen", of: "Chicory Chickadee" },
+    ],
+    venue: "The location",
+  },
+};
+
+// The photos and the write-up. Without hosts: the gallery, then the text. With hosts: portraits,
+// text, the venue paragraph, the gallery, then the rest (or the gallery last if the venue heading is gone).
+function WriteUp({ event }: { event: TicketEvent }) {
+  const photos = event.photos ?? [];
+  const hosted = HOSTED[event.slug];
+  if (!hosted) {
+    return (
+      <>
+        <Photos photos={photos} name={event.name} />
+        <p className="tk-about">{event.about}</p>
+      </>
+    );
+  }
+  const parts = event.about.split(/\n\s*\n/);
+  const venue = parts.findIndex((p) => p.trim().startsWith(hosted.venue));
+  const cut = venue < 0 ? parts.length : venue + 1;
+  const after = parts.slice(cut).join("\n\n");
+  const portraits = hosted.hosts.map((h) => h.src);
+  return (
+    <>
+      <div className="tk-hosts">
+        {hosted.hosts.map((h) => (
+          <figure key={h.src}>
+            <img src={h.src} alt={h.name} />
+            <figcaption>
+              <strong>{h.name}</strong>
+              {h.of}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <p className="tk-about">{parts.slice(0, cut).join("\n\n")}</p>
+      <div className="tk-venue">
+        <Photos photos={photos.filter((src) => !portraits.includes(src))} name={event.name} />
+      </div>
+      {after ? <p className="tk-about">{after}</p> : null}
+    </>
+  );
+}
+
 export const longDate = (date: string) =>
   new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
@@ -299,8 +351,7 @@ export function TicketPage() {
                     Buy tickets — {money(event.priceCents ?? 0)}
                   </a>
                 ) : null}
-                <Photos photos={event.photos ?? []} name={event.name} />
-                <p className="tk-about">{event.about}</p>
+                <WriteUp event={event} />
               </div>
               {event.partner ? (
                 <div className="tk-card">

@@ -494,6 +494,11 @@ export const V2_STYLES = String.raw`
   .v2 .tk-thumbs button:hover, .v2 .tk-thumbs button.on{opacity:1;}
   .v2 .tk-thumbs button.on{outline:1px solid var(--ink);outline-offset:2px;}
   .v2 .tk-thumbs img{display:block;width:100%;height:100%;object-fit:cover;}
+  .v2 .tk-hosts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:0 0 30px;}
+  .v2 .tk-hosts img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;}
+  .v2 .tk-hosts figcaption{font-size:14px;line-height:1.4;color:var(--ink-2);margin-top:12px;}
+  .v2 .tk-hosts strong{display:block;font-family:'Cormorant Garamond', Georgia, serif;font-size:22px;font-weight:500;line-height:1.2;color:var(--ink);}
+  .v2 .tk-venue{margin:30px 0;}
   .v2 .tk-about{color:var(--ink-2);max-width:34em;margin:0;white-space:pre-line;}
   .v2 .tk-card{background:var(--white);border:1px solid var(--line);padding:34px 32px 30px;}
   .v2 .tk-price{font-family:'Cormorant Garamond', Georgia, serif;font-size:44px;line-height:1;}
