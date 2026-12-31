@@ -1,3 +1,4 @@
+import { excerpt, sentences } from "../../src/lib/sentences.js";
 import { ensureContentSchema, ensureEventExtras, ensureSchema, getSql } from "./db.js";
 import { emailDyllan } from "./email.js";
 
@@ -58,6 +59,7 @@ export function ensureContent(): Promise<void> {
     await seedOnce("seed.events.forest-to-table-2027.preview-key", setForestToTablePreviewKey);
     await seedOnce("seed.events.forest-to-table-2027.early-list", openForestToTableEarlyList);
     await seedOnce("seed.settings.google-reviews-url.v2", setGoogleReviewsUrl);
+    await seedOnce("seed.reviews.brianna-k", addBriannaReview);
   })().catch((err) => {
     ready = null;
     throw err;
@@ -276,6 +278,40 @@ async function seedReviews() {
       ('Jobeth S.', 'A wonderful, quiet evening of meeting new friends and enjoying an artfully prepared, wild foraged, six-course dinner. I will be returning as often as possible.', 'site', true, 1),
       ('Julie S.', 'I never liked venison before I had it at one of the pop-ups. Now the flavors are seared in my memory and one I hope to repeat at one of his next pop-up events.', 'site', false, 2),
       ('Amy H.', 'The Wild Foods dinner was a delightful exploration of foraged ingredients. Dyllan''s dedication to crafting a meal that honored nature''s offerings was evident in every meticulously plated course.', 'site', false, 3)
+  `;
+}
+
+// Brianna's Google review of 12-31, from a private chef family, shown first and shortened
+// to its first two sentences. Her full words are kept, so the Google sync links this row
+// instead of adding a copy, and Dyllan can pick other sentences in /admin/reviews.
+const BRIANNA_REVIEW = `Our family has had the absolute pleasure of having Dyllan as our private chef for the past four months, and I truly cannot recommend him enough!
+
+As a busy family of six, having someone prepare delicious, healthy meals and snacks for us each week has been such a game changer. Dyllan takes so much pride in his work, using only locally sourced, organic ingredients, and you can genuinely taste the difference. It’s such a wonderful feeling knowing exactly what you’re feeding your family without the daily stress of meal planning, grocery shopping and cooking.
+
+We are temporarily taking a break due to our winter travel schedule, but I couldn’t let this season end without sharing how wonderful our experience has been.
+
+Private chef services aren’t something you hear about often in our area, but if you’ve ever considered it, I cannot recommend giving Dyllan a try enough. Whether you’re a busy parent, looking to prioritize your health, or simply wanting more quality time with your family, his services are such a worthwhile investment!`;
+
+async function addBriannaReview() {
+  const sql = getSql();
+  const keep = [0, 1];
+  const text = excerpt(sentences(BRIANNA_REVIEW), keep);
+  // Already here from the Google sync? Show that row instead of adding a second one.
+  const have = (await sql`
+    SELECT id FROM reviews WHERE COALESCE(original_text, text) LIKE 'Our family has had the absolute pleasure of having Dyllan%'
+  `) as { id: number }[];
+  if (have[0]) {
+    await sql`
+      UPDATE reviews SET original_text = ${BRIANNA_REVIEW}, keep = ${JSON.stringify(keep)}::text::jsonb, text = ${text}, shown = true, is_new = false,
+        position = (SELECT COALESCE(MIN(position), 0) - 1 FROM reviews), updated_at = now()
+      WHERE id = ${have[0].id}
+    `;
+    return;
+  }
+  await sql`
+    INSERT INTO reviews (name, text, original_text, keep, rating, source, review_date, shown, position)
+    VALUES ('Brianna K.', ${text}, ${BRIANNA_REVIEW}, ${JSON.stringify(keep)}::text::jsonb, 5, 'google', '2026-12-31'::date, true,
+      (SELECT COALESCE(MIN(position), 0) - 1 FROM reviews))
   `;
 }
 

@@ -298,6 +298,8 @@ export const V2_STYLES = String.raw`
   }
   .v2 .quotes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:72px;margin-top:36px;}
   .v2 .quotes blockquote{margin:0;}
+  /* With an odd number of quotes, the first one takes the full width. */
+  .v2 .quotes blockquote:first-child:nth-last-child(odd){grid-column:1 / -1;max-width:900px;margin:0 auto;text-align:center;text-wrap:balance;}
   .v2 .quotes p{
     font-family:'Cormorant Garamond', Georgia, serif;
     font-style:italic;
@@ -601,6 +603,7 @@ export const V2_STYLES = String.raw`
     .v2 .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 20px;}
     .v2 .steps figure:nth-child(even){margin-top:40px;}
     .v2 .quotes{grid-template-columns:minmax(0,1fr);gap:48px;}
+    .v2 .quotes blockquote:first-child:nth-last-child(odd){text-align:left;text-wrap:wrap;margin:0;}
     .v2 .cards, .v2 .cards.three{grid-template-columns:minmax(0,1fr);}
     .v2 .topics{grid-template-columns:repeat(2,minmax(0,1fr));}
     .v2 .products, .v2 .recipe-grid, .v2 .mosaic{grid-template-columns:repeat(2,minmax(0,1fr));}
